@@ -1,0 +1,24 @@
+name: HRRelay
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  HRRelay:
+    type: application
+    platform: iOS
+    sources:
+      - HRRelay
+    info:
+      path: HRRelay/Info.plist
+    entitlements:
+      path: HRRelay/HRRelay.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.hrrelay
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
