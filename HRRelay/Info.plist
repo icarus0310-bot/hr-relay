@@ -8,6 +8,8 @@
 	<string>讀取 Apple Watch / AirPods Pro 3 寫入 Apple Health 的心率，轉發給 Garmin 碼表。</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>以藍牙心率感測器形式廣播心率，讓 Garmin Edge 配對。</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>以藍牙心率感測器形式廣播心率，讓 Garmin Edge 配對。</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-peripheral</string>
