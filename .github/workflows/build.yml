@@ -31,7 +31,25 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Package unsigned IPA
+      # AltStore/SideStore decide which App ID capabilities to provision by
+      # reading the entitlements embedded in the IPA's existing signature.
+      # A completely unsigned app has none, so HealthKit gets stripped on
+      # re-signing ("Missing com.apple.developer.healthkit entitlement").
+      # Ad-hoc signing with our entitlements file embeds them as a
+      # capability template for the sideload signer to provision.
+      - name: Ad-hoc sign with entitlements (capability template)
+        run: |
+          APP=build/Build/Products/Release-iphoneos/HRRelay.app
+          codesign --force --sign - \
+            --entitlements HRRelay/HRRelay.entitlements \
+            --timestamp=none \
+            "$APP"
+          echo "--- Embedded entitlements ---"
+          codesign -d --entitlements :- "$APP"
+          codesign -d --entitlements :- "$APP" 2>/dev/null | grep -q "com.apple.developer.healthkit" \
+            || { echo "ERROR: HealthKit entitlement not embedded"; exit 1; }
+
+      - name: Package IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/HRRelay.app Payload/
