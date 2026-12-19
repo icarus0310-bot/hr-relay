@@ -35,13 +35,34 @@ jobs:
       # reading the entitlements embedded in the IPA's existing signature.
       # A completely unsigned app has none, so HealthKit gets stripped on
       # re-signing ("Missing com.apple.developer.healthkit entitlement").
-      # Ad-hoc signing with our entitlements file embeds them as a
-      # capability template for the sideload signer to provision.
+      # Ad-hoc signing with entitlements embeds them as a capability
+      # template for the sideload signer to provision.
+      #
+      # Do NOT read HRRelay/HRRelay.entitlements here: project.yml declares
+      # `entitlements: path:` with no `properties:`, so `xcodegen generate`
+      # above rewrites that file to an empty <dict/> in CI (run #8 embedded
+      # exactly that empty dict). Write the entitlements fresh in this step
+      # so the template cannot be wiped by project generation.
       - name: Ad-hoc sign with entitlements (capability template)
         run: |
           APP=build/Build/Products/Release-iphoneos/HRRelay.app
+          cat > /tmp/HRRelay.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+          	<key>com.apple.developer.healthkit</key>
+          	<true/>
+          	<key>com.apple.developer.healthkit.background-delivery</key>
+          	<true/>
+          </dict>
+          </plist>
+          EOF
+          echo "--- Entitlements to embed ---"
+          plutil -p /tmp/HRRelay.entitlements
           codesign --force --sign - \
-            --entitlements HRRelay/HRRelay.entitlements \
+            --entitlements /tmp/HRRelay.entitlements \
+            --generate-entitlement-der \
             --timestamp=none \
             "$APP"
           echo "--- Embedded entitlements ---"
